@@ -23,7 +23,14 @@
 #
 # 藍牙：Nordic UART Service，每則訊息一行 JSON (以 \n 結尾)。
 
-FW_VERSION = "4.3"
+FW_VERSION = "4.4"
+
+import gc
+import bluetooth
+gc.collect()
+_ble = bluetooth.BLE()
+_ble.active(True)
+gc.collect()
 
 
 # ======================================================================
@@ -449,14 +456,7 @@ def _adv(adv_type, value):
 
 class BleLink:
     def __init__(self):
-        self.ble = bluetooth.BLE()
-        gc.collect()
-        try:
-            self.ble.active(True)
-        except OSError:
-            time.sleep(0.5)
-            gc.collect()
-            self.ble.active(True)
+        self.ble = _ble
         try:
             import ubinascii
             mac = self.ble.config("mac")[1]
